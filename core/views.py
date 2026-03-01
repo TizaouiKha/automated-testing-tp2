@@ -24,13 +24,14 @@ def create_user(request):
         user.save()
         
         # Creating our BookUser model, saving what we want to know on user
-        book_user = models.BookUser(user=user)
+        book_user = models.BookUser(user=user, is_company=data.get("is_company", False) )
         book_user.save()
 
         return JsonResponse({
             "username": book_user.name,
             "email": book_user.email,
             "id": book_user.id,
+            "is_company": book_user.is_company,
         }, status=201)
 
 
@@ -44,6 +45,7 @@ def get_user(request):
             "username": user.name,
             "email": user.email,
             "id": user.id,
+            "is_company": user.is_company,
         })
     except models.BookUser.DoesNotExist:
         return JsonResponse({'error':'not found'}, status=404)

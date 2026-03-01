@@ -6,6 +6,9 @@ from django.db import models
 class BookUser(models.Model):
     # Le modèle User built-in for authentification
     user = models.OneToOneField(User, on_delete=models.CASCADE)
+
+    is_company = models.BooleanField(default=False)
+
     # On n'hérite pas du modèle en le super-chargeant:
     # On créerait un super objet avec plein de rôle
     #
@@ -20,3 +23,5 @@ class BookUser(models.Model):
     @property
     def email(self):
         return self.user.email
+    
+    
