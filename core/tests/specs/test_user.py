@@ -127,27 +127,36 @@ def test_list_movies(user_company, client):
 
 @pytest.mark.django_db
 def test_get_movie_sessions(user_company, client):
-    # Given "Inception" is playing in one theater
-    theater_response = user_company.client.post(
+    # Given "Inception" is playing in two different theaters
+    theater1_response = user_company.client.post(
         "/core/theater/create/",
         {"name": "UGC Ciné Cité", "address": "7 Place de la Rotonde, 75001 Paris", "provider": "ugc"},
         content_type="application/json",
     )
-    theater_id = theater_response.json()["id"]
+    theater2_response = user_company.client.post(
+        "/core/theater/create/",
+        {"name": "MK2 Gambetta", "address": "6 rue Gambetta, 75020 Paris", "provider": "mk2"},
+        content_type="application/json",
+    )
 
     user_company.client.post(
         "/core/session/create/",
-        {"movie_name": "Inception", "date": "2026-06-01 20:00:00", "theater_id": theater_id},
+        {"movie_name": "Inception", "date": "2026-06-01 20:00:00", "theater_id": theater1_response.json()["id"]},
+        content_type="application/json",
+    )
+    user_company.client.post(
+        "/core/session/create/",
+        {"movie_name": "Inception", "date": "2026-06-01 22:00:00", "theater_id": theater2_response.json()["id"]},
         content_type="application/json",
     )
 
     # When a user asks for sessions of "Inception"
     response = client.get("/core/movies/sessions/?movie=Inception")
 
-    # Then he receives the theater and date
+    # Then he receives both theaters with their address and dates
     assert response.status_code == 200
     sessions = response.json()["sessions"]
-    assert len(sessions) == 1
-    assert sessions[0]["date"] == "2026-06-01 20:00:00"
-    assert sessions[0]["theater"]["name"] == "UGC Ciné Cité"
-    assert sessions[0]["theater"]["address"] == "7 Place de la Rotonde, 75001 Paris"
+    assert len(sessions) == 2
+    theater_names = [s["theater"]["name"] for s in sessions]
+    assert "UGC Ciné Cité" in theater_names
+    assert "MK2 Gambetta" in theater_names

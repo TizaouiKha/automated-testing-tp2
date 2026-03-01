@@ -44,3 +44,8 @@ class Session(models.Model):
     date = models.CharField(max_length=50)
     theater = models.ForeignKey(Theater, on_delete=models.CASCADE)
 
+
+class Booking(models.Model):
+    user = models.ForeignKey(BookUser, on_delete=models.CASCADE)
+    session = models.ForeignKey(Session, on_delete=models.CASCADE)
+

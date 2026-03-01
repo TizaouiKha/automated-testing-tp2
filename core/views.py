@@ -215,4 +215,24 @@ def book_movie(request):
             movie_name=session.movie_name,
             date=session.date,
         )
-        return JsonResponse(result)
+
+        booking = models.Booking(user=request.user.bookuser, session=session)
+        booking.save()
+
+        return JsonResponse({**result, "booking_id": booking.id})
+
+
+def cancel_booking(request, booking_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Authentication required"}, status=403)
+
+    try:
+        booking = models.Booking.objects.get(pk=booking_id)
+    except models.Booking.DoesNotExist:
+        return JsonResponse({"error": "Booking not found"}, status=404)
+
+    if booking.user != request.user.bookuser:
+        return JsonResponse({"error": "You did not make this booking"}, status=403)
+
+    booking.delete()
+    return JsonResponse({"success": True})

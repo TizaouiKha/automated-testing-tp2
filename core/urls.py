@@ -57,4 +57,9 @@ urlpatterns = [
         views.get_movie_sessions,
         name='get_movie_sessions'
     ),
+    re_path(
+        r'^booking/(?P<booking_id>\d+)/cancel/$',
+        views.cancel_booking,
+        name='cancel_booking'
+    ),
 ]

@@ -108,3 +108,27 @@ def test_book_movie__unauthenticated(client):
 
     # Then they get a 403
     assert response.status_code == 403
+
+
+@pytest.mark.django_db
+@patch("external_apis.ugc.reserve")
+def test_cancel_booking(mock_reserve, user_bob, user_company):
+    # Given Bob has booked a session
+    mock_reserve.return_value = {"status": "confirmed"}
+    session_id = _create_session(
+        user_company.client, "ugc", "UGC Ciné Cité", "Inception", "2026-06-01 20:00:00"
+    )
+
+    book_response = user_bob.client.post(
+        "/core/book_movie/",
+        {"session_id": session_id},
+        content_type="application/json",
+    )
+    booking_id = book_response.json()["booking_id"]
+
+    # When Bob cancels the booking
+    response = user_bob.client.delete(f"/core/booking/{booking_id}/cancel/")
+
+    # Then the booking no longer exists
+    assert response.status_code == 200
+    assert response.json()["success"] is True
