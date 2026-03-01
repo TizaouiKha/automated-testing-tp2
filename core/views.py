@@ -87,6 +87,25 @@ def login_view(request):
         return JsonResponse({"detail": "Invalid credentials"}, status=401)
 
 
+def create_theater(request):
+    if request.method == "POST":
+        data = json.loads(request.body)
+
+        book_user = request.user.bookuser
+        theater = models.Theater(
+            name=data["name"],
+            address=data["address"],
+            owner=book_user,
+        )
+        theater.save()
+
+        return JsonResponse({
+            "id": theater.id,
+            "name": theater.name,
+            "address": theater.address,
+        }, status=201)
+
+
 def book_movie(request):
     if not request.user.is_authenticated:
         return JsonResponse(
