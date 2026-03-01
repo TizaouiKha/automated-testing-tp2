@@ -1,6 +1,6 @@
 import pytest
 
-from core.tests.fixtures import user_bob
+from core.tests.fixtures import user_bob, user_company
 
 
 @pytest.mark.django_db
@@ -92,3 +92,62 @@ def test_create_user__company_case(client):
         "email": "ugc@ugc.com",
         "is_company": True
     }
+
+
+@pytest.mark.django_db
+def test_list_movies(user_company, client):
+    # Given two sessions declared by the theater owner
+    theater_response = user_company.client.post(
+        "/core/theater/create/",
+        {"name": "UGC Ciné Cité", "address": "Paris", "provider": "ugc"},
+        content_type="application/json",
+    )
+    theater_id = theater_response.json()["id"]
+
+    user_company.client.post(
+        "/core/session/create/",
+        {"movie_name": "Inception", "date": "2026-06-01 20:00:00", "theater_id": theater_id},
+        content_type="application/json",
+    )
+    user_company.client.post(
+        "/core/session/create/",
+        {"movie_name": "The Dark Knight", "date": "2026-06-02 18:00:00", "theater_id": theater_id},
+        content_type="application/json",
+    )
+
+    # When a user asks for the list of movies
+    response = client.get("/core/movies/")
+
+    # Then he receives the distinct movie titles
+    assert response.status_code == 200
+    movies = response.json()["movies"]
+    assert "Inception" in movies
+    assert "The Dark Knight" in movies
+
+
+@pytest.mark.django_db
+def test_get_movie_sessions(user_company, client):
+    # Given "Inception" is playing in one theater
+    theater_response = user_company.client.post(
+        "/core/theater/create/",
+        {"name": "UGC Ciné Cité", "address": "7 Place de la Rotonde, 75001 Paris", "provider": "ugc"},
+        content_type="application/json",
+    )
+    theater_id = theater_response.json()["id"]
+
+    user_company.client.post(
+        "/core/session/create/",
+        {"movie_name": "Inception", "date": "2026-06-01 20:00:00", "theater_id": theater_id},
+        content_type="application/json",
+    )
+
+    # When a user asks for sessions of "Inception"
+    response = client.get("/core/movies/sessions/?movie=Inception")
+
+    # Then he receives the theater and date
+    assert response.status_code == 200
+    sessions = response.json()["sessions"]
+    assert len(sessions) == 1
+    assert sessions[0]["date"] == "2026-06-01 20:00:00"
+    assert sessions[0]["theater"]["name"] == "UGC Ciné Cité"
+    assert sessions[0]["theater"]["address"] == "7 Place de la Rotonde, 75001 Paris"

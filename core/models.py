@@ -25,8 +25,22 @@ class BookUser(models.Model):
         return self.user.email
 
 
+PROVIDER_CHOICES = [
+    ("mk2", "MK2"),
+    ("ugc", "UGC"),
+    ("gaumont", "Gaumont"),
+]
+
+
 class Theater(models.Model):
     name = models.CharField(max_length=255)
     address = models.CharField(max_length=255)
     owner = models.ForeignKey(BookUser, on_delete=models.CASCADE)
+    provider = models.CharField(max_length=50, choices=PROVIDER_CHOICES, default="mk2")
+
+
+class Session(models.Model):
+    movie_name = models.CharField(max_length=255)
+    date = models.CharField(max_length=50)
+    theater = models.ForeignKey(Theater, on_delete=models.CASCADE)
 

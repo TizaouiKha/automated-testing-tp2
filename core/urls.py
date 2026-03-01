@@ -37,4 +37,24 @@ urlpatterns = [
         views.create_theater,
         name='create_theater'
     ),
+    re_path(
+        r'^session/create/$',
+        views.create_session,
+        name='create_session'
+    ),
+    re_path(
+        r'^session/(?P<session_id>\d+)/cancel/$',
+        views.cancel_session,
+        name='cancel_session'
+    ),
+    re_path(
+        r'^movies/$',
+        views.list_movies,
+        name='list_movies'
+    ),
+    re_path(
+        r'^movies/sessions/$',
+        views.get_movie_sessions,
+        name='get_movie_sessions'
+    ),
 ]
